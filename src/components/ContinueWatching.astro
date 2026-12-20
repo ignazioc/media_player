@@ -10,12 +10,11 @@ interface Props { items: Item[]; }
 const { items } = Astro.props;
 ---
 
-{items.length === 0 && (
-  <div class="empty-state">
+<div data-continue-watching>
+  <div class="empty-state" data-continue-empty hidden={items.length > 0}>
     <p>Nothing in progress yet.</p>
     <a href="/browse" class="btn">Browse files →</a>
   </div>
-)}
 
 <div class="cards-grid">
   {items.map(item => {
@@ -35,21 +34,38 @@ const { items } = Astro.props;
           </div>
         </a>
         <button
+          type="button"
           class="card-remove"
           data-path={item.file_path}
-          title="Remove from Continue Watching"
+          title="Remove and mark as never watched"
+          aria-label={`Remove ${item.label} and mark as never watched`}
         >✕</button>
       </div>
     );
   })}
 </div>
+<p data-continue-status role="status" aria-live="polite"></p>
+</div>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.card-remove').forEach(btn => {
+  const section = document.querySelector<HTMLElement>('[data-continue-watching]')!;
+  const status = section.querySelector<HTMLElement>('[data-continue-status]')!;
+  section.querySelectorAll<HTMLButtonElement>('.card-remove').forEach(btn => {
     btn.addEventListener('click', async () => {
       const p = btn.dataset.path!;
-      await fetch(`/api/progress?path=${encodeURIComponent(p)}`, { method: 'DELETE' });
-      btn.closest('.card-wrapper')?.remove();
+      btn.disabled = true;
+      status.textContent = '';
+      try {
+        const response = await fetch(`/api/progress?path=${encodeURIComponent(p)}`, { method: 'DELETE' });
+        if (!response.ok) throw new Error('Could not clear progress');
+        btn.closest('.card-wrapper')?.remove();
+        section.querySelector<HTMLElement>('[data-continue-empty]')!.hidden =
+          section.querySelector('.card-wrapper') !== null;
+        status.textContent = 'Removed. This video is now marked as never watched.';
+      } catch {
+        status.textContent = 'Could not remove this video. Please try again.';
+        btn.disabled = false;
+      }
     });
   });
 </script>
