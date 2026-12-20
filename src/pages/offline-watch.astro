@@ -1,0 +1,15 @@
+---
+import Layout from '../components/Layout.astro';
+export const prerender = true;
+---
+<Layout title="Offline video">
+  <a href="/downloads" class="back-link">← Downloads</a>
+  <div class="watch-page">
+    <h1 id="offline-title" class="video-title">Downloaded video</h1>
+    <p id="offline-course" class="offline-note"></p>
+    <video id="offline-video" controls playsinline preload="metadata"></video>
+    <p id="offline-status" role="status" aria-live="polite">Opening local video…</p>
+    <p class="offline-note">Progress is saved on this device.</p>
+  </div>
+</Layout>
+<script is:inline type="module" src="/offline-player.js"></script>

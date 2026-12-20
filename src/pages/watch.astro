@@ -2,13 +2,23 @@
 import Layout from '../components/Layout.astro';
 import VideoPlayer from '../components/VideoPlayer.astro';
 import path from 'node:path';
+import fs from 'node:fs';
+import { LIBRARY_ROOT, getCourseMetadata } from '../lib/db';
 
 const filePath = Astro.url.searchParams.get('path') ?? '';
 const title = path.basename(filePath);
 const parentPath = path.dirname(filePath);
 
 // Video src uses the [...path] catch-all route (strip leading slash)
-const videoSrc = `/api/video${filePath}`;
+const videoSrc = `/api/video${filePath.split('/').map(encodeURIComponent).join('/')}`;
+const courseTitle = getCourseMetadata(parentPath)?.title ?? path.basename(parentPath);
+const relativeThumb = path.relative(LIBRARY_ROOT, filePath).replace(/\.[^.]+$/, '');
+const thumbExists = fs.existsSync(path.resolve('thumbs', relativeThumb + '.jpg'));
+const imageSrc = thumbExists
+  ? `/api/thumb/${relativeThumb.split('/').map(encodeURIComponent).join('/')}`
+  : fs.existsSync(path.join(parentPath, 'poster.png'))
+    ? `/api/poster${parentPath.split('/').map(encodeURIComponent).join('/')}`
+    : '/favicon.svg';
 ---
 
 <Layout title={title}>
@@ -16,7 +26,16 @@ const videoSrc = `/api/video${filePath}`;
     <VideoPlayer src={videoSrc} filePath={filePath} parentPath={parentPath} />
     <div class="video-info">
       <h2 class="video-title">{title}</h2>
+      <p>{courseTitle}</p>
+      <div class="download-actions">
+        <button class="btn" id="save-offline" data-path={filePath} data-title={title}
+          data-course={courseTitle} data-image={imageSrc} data-src={videoSrc}>Save offline</button>
+        <button class="btn btn-secondary" id="cancel-download" hidden>Cancel download</button>
+        <a href="/downloads">Downloads →</a>
+      </div>
+      <p id="download-status" role="status" aria-live="polite"></p>
       <p class="video-path">{filePath}</p>
     </div>
   </div>
 </Layout>
+<script is:inline type="module" src="/offline-download.js"></script>

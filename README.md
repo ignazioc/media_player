@@ -20,6 +20,36 @@ A personal self-hosted video player built as a vibe coding exercise with [Claude
 - Watch progress saved every 5 seconds — resume from where you left off
 - "Continue Watching" section on the homepage
 - Dark theme
+- Save selected lessons for offline playback, with a Downloads page and local watch progress
+
+## Offline viewing on iPhone (prototype)
+
+Serve the app over trusted HTTPS. In Safari, use **Share → Add to Home Screen**,
+then open that Home Screen app before downloading. Browser and installed-app storage
+can differ, so use the same app to download and watch.
+
+Open a lesson and tap **Save offline**. Keep the app open until it says **Saved offline**.
+The **Downloads** page lists saved lessons with their course name, thumbnail (or app
+icon when unavailable), size, and watch progress. It opens offline and plays local
+copies with seeking and resume. Downloads start from their own local watch history;
+progress is not synchronized to the server in this first version. **Remove download**
+keeps that history; **Mark as never watched** resets it on this device.
+
+Only selected lessons are downloaded, never the full library. Downloads stream into
+the browser's private filesystem. Missing, canceled, or incomplete downloads are not
+marked ready; a force-quit can leave an incomplete entry that can be removed or retried.
+Storage persistence is requested but not guaranteed. Clearing website data removes
+both downloads and local history. Test the desired lessons in airplane mode before travel.
+
+The service worker caches only the offline interface and its assets. When changing
+those assets, bump `SHELL_CACHE` in `public/sw.js` so installed apps receive the new
+version; updating the interface does not delete downloaded videos or watch history.
+
+Validation: `npm test` checks download integrity, cancellation, failure cleanup,
+local thumbnails, and history preservation. `npm run build` builds the offline pages.
+Local browser testing also verified playback and reopening after stopping an isolated
+server. Actual iPhone Home Screen installation, storage persistence, and airplane-mode
+reopening still require device testing.
 
 ## Tech stack
 

@@ -1,0 +1,15 @@
+---
+import Layout from '../components/Layout.astro';
+export const prerender = true;
+---
+<Layout title="Downloads">
+  <h1 class="section-heading">Downloads</h1>
+  <p class="offline-note">Videos saved on this device. Watch progress stays on this device, separate from the website.</p>
+  <p class="offline-note">On iPhone, use Safari’s Share → Add to Home Screen, then open the app from that icon before downloading. Keep it open until downloads finish.</p>
+  <p id="offline-storage" class="offline-note"></p>
+  <p class="offline-note">Clearing this site’s data removes downloads and local watch history.</p>
+  <p id="offline-status" role="status" aria-live="polite">Loading downloads…</p>
+  <div id="offline-list" class="offline-list"></div>
+  <noscript>Enable JavaScript to view downloaded videos.</noscript>
+</Layout>
+<script is:inline type="module" src="/offline-library.js"></script>

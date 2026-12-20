@@ -3,11 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LIBRARY_ROOT } from '../../../lib/db';
 
-export const GET: APIRoute = ({ params }) => {
-  const dirPath = path.resolve('/' + (params['path'] ?? ''));
+export const GET: APIRoute = ({ request }) => {
+  let dirPath: string;
+  try {
+    dirPath = path.resolve(decodeURIComponent(new URL(request.url).pathname.slice('/api/poster'.length)));
+  } catch {
+    return new Response('Invalid path', { status: 400 });
+  }
   const posterPath = path.join(dirPath, 'poster.png');
 
-  if (!dirPath.startsWith(LIBRARY_ROOT)) {
+  if (dirPath !== LIBRARY_ROOT && !dirPath.startsWith(LIBRARY_ROOT + path.sep)) {
     return new Response('Access denied', { status: 403 });
   }
 

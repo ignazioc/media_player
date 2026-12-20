@@ -826,3 +826,27 @@ a.pagination-btn:hover { border-color: var(--accent); background: var(--surface2
 .ch-sort-btn.active { background: var(--bg); color: var(--text); }
 
 .ch-card { text-decoration: none; }
+
+/* ---- Offline library ---- */
+[hidden] { display: none !important; }
+.offline-note { color: var(--text-muted); margin: 8px 0 16px; }
+.offline-list { display: grid; gap: 16px; max-width: 1000px; }
+.offline-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--surface); }
+.offline-card-main { display: flex; gap: 16px; color: var(--text); align-items: flex-start; }
+.offline-card-info { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.offline-thumb { width: 120px; height: 72px; object-fit: cover; background: var(--surface2); border-radius: 6px; }
+.offline-course { color: var(--text-muted); font-size: 13px; margin-bottom: 4px; }
+.offline-progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.download-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.download-actions button { min-height: 44px; cursor: pointer; border: 1px solid var(--border); font: inherit; }
+.download-actions button:disabled { opacity: 0.6; cursor: default; }
+.btn-secondary { background: var(--surface2); color: var(--text); }
+#offline-video { width: 100%; max-height: 70vh; border-radius: 10px; background: #000; }
+#offline-status, #download-status { margin: 12px 0; }
+@media (max-width: 600px) {
+  .topbar { height: auto; min-height: var(--topbar-height); flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; }
+  .main-content { padding: 20px 16px; }
+  .offline-thumb { width: 80px; height: 60px; }
+  .offline-card .video-title { font-size: 15px; }
+  .app-layout { height: 100dvh; }
+}

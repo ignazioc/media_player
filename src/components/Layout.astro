@@ -10,6 +10,10 @@ const { title } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title} — Media Player</title>
   <link rel="stylesheet" href="/styles/global.css" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/app-icon.png" />
+  <script is:inline type="module" src="/offline-register.js"></script>
 </head>
 <body>
   <div class="app-layout">

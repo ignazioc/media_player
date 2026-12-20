@@ -21,26 +21,23 @@ function mimeType(filePath: string): string {
 }
 
 function nodeToWebStream(nodeStream: NodeJS.ReadableStream): ReadableStream<Uint8Array> {
-  return new ReadableStream({
-    start(controller) {
-      nodeStream.on('data', (chunk: Buffer) => {
-        controller.enqueue(new Uint8Array(chunk));
-      });
-      nodeStream.on('end', () => controller.close());
-      nodeStream.on('error', (err) => controller.error(err));
-    },
-    cancel() {
-      (nodeStream as Readable).destroy();
-    },
-  });
+  // Respect slow download clients without buffering an entire lesson on the server.
+  return Readable.toWeb(nodeStream as Readable, {
+    strategy: { highWaterMark: 64 * 1024, size: (chunk: Uint8Array) => chunk.byteLength },
+  }) as ReadableStream<Uint8Array>;
 }
 
-export const GET: APIRoute = ({ params, request }) => {
-  // params.path = "Users/ignazioc/library/film.mp4" (leading slash stripped by Astro)
-  const filePath = path.resolve('/' + (params['path'] ?? ''));
+export const GET: APIRoute = ({ request }) => {
+  // Decode the original URL once: router params may retain escaped reserved characters such as #.
+  let filePath: string;
+  try {
+    filePath = path.resolve(decodeURIComponent(new URL(request.url).pathname.slice('/api/video'.length)));
+  } catch {
+    return new Response('Invalid path', { status: 400 });
+  }
 
   // Reject any path that escapes the library root
-  if (!filePath.startsWith(LIBRARY_ROOT)) {
+  if (!filePath.startsWith(LIBRARY_ROOT + path.sep)) {
     return new Response('Access denied', { status: 403 });
   }
 

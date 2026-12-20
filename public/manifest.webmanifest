@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Media Player",
+  "short_name": "Media Player",
+  "start_url": "/downloads",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f0f0f",
+  "theme_color": "#0f0f0f",
+  "icons": [{ "src": "/app-icon.png", "sizes": "192x192", "type": "image/png" }]
+}
