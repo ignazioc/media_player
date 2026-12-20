@@ -3,6 +3,7 @@ import Layout from '../components/Layout.astro';
 import ContinueWatching from '../components/ContinueWatching.astro';
 import { getRecentProgress, getBookmarks } from '../lib/db';
 import path from 'node:path';
+import fs from 'node:fs';
 
 const rows = getRecentProgress(20);
 const recent = rows.map(r => ({
@@ -11,7 +12,12 @@ const recent = rows.map(r => ({
   percent: Math.round((r.position_sec / r.duration_sec) * 100),
 }));
 
-const bookmarks = getBookmarks();
+const bookmarks = getBookmarks().map(bookmark => ({
+  ...bookmark,
+  posterSrc: fs.existsSync(path.join(bookmark.path, 'poster.png'))
+    ? `/api/poster${bookmark.path.split('/').map(encodeURIComponent).join('/')}`
+    : null,
+}));
 ---
 
 <Layout title="Home">
@@ -23,13 +29,17 @@ const bookmarks = getBookmarks();
   {bookmarks.length > 0 && (
     <section class="page-section">
       <h2 class="section-heading">Bookmarks</h2>
-      <div class="cards-grid">
+      <div class="browse-grid">
         {bookmarks.map(b => (
-          <a class="card card-folder" href={`/course?path=${encodeURIComponent(b.path)}`}>
-            <div class="card-icon">📁</div>
-            <div class="card-body">
-              <div class="card-title">{b.label}</div>
-              <div class="card-meta card-path">{b.path}</div>
+          <a class="browse-card" href={`/course?path=${encodeURIComponent(b.path)}`}>
+            <div class="browse-card-media">
+              {b.posterSrc
+                ? <img src={b.posterSrc} alt="" class="browse-card-img" loading="lazy" />
+                : <span class="browse-card-placeholder">📁</span>
+              }
+            </div>
+            <div class="browse-card-info">
+              <span class="browse-card-name" title={b.label}>{b.label}</span>
             </div>
           </a>
         ))}
