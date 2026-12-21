@@ -111,7 +111,8 @@ const watchedCount = fileData.filter(f => f.percent >= 95).length;
 
 <script>
   const backLink = document.getElementById('back-link') as HTMLAnchorElement;
-  if (document.referrer && new URL(document.referrer).pathname === '/browse') {
+  const referrer = document.referrer && new URL(document.referrer);
+  if (referrer && referrer.origin === location.origin && ['/browse', '/ai-suggests'].includes(referrer.pathname)) {
     backLink.addEventListener('click', (e) => { e.preventDefault(); history.back(); });
   }
 
