@@ -2,7 +2,7 @@
 import Layout from '../components/Layout.astro';
 import fs from 'node:fs';
 import path from 'node:path';
-import { LIBRARY_ROOT, getCourseMetadata, getBookmarks, getProgress } from '../lib/db';
+import { LIBRARY_ROOT, getCoursePageData } from '../lib/db';
 
 const coursePath = Astro.url.searchParams.get('path') ?? '';
 
@@ -12,14 +12,13 @@ if (!resolved.startsWith(LIBRARY_ROOT) || !coursePath) {
   return Astro.redirect('/browse');
 }
 
-const meta = getCourseMetadata(resolved);
-if (!meta) {
+const course = getCoursePageData(resolved);
+if (!course) {
   return Astro.redirect('/browse');
 }
 
+const { meta, isBookmarked, progress } = course;
 const files = meta.files ?? [];
-const bookmarkPaths = new Set(getBookmarks().map(b => b.path));
-const isBookmarked = bookmarkPaths.has(resolved);
 
 const hasPoster = fs.existsSync(path.join(resolved, 'poster.png'));
 const posterSrc = hasPoster ? `/api/poster${resolved}` : null;
@@ -33,7 +32,7 @@ const thumbSrc = (filePath: string) => {
 
 // Progress for each file
 const fileData = files.map(f => {
-  const prog = getProgress(f.path);
+  const prog = progress[f.path];
   const percent = prog && prog.duration_sec > 0
     ? Math.round((prog.position_sec / prog.duration_sec) * 100)
     : 0;

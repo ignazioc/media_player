@@ -130,6 +130,14 @@ export function getRecentProgress(limit: number): (WatchProgress & { file_path: 
 // Course metadata
 // ---------------------------------------------------------------------------
 
+// Read one snapshot per page so listing videos never reloads the library per row.
+export function getCoursePageData(coursePath: string) {
+  const { courses, bookmarks, progress } = load();
+  const meta = courses[coursePath];
+  if (!meta) return null;
+  return { meta, isBookmarked: bookmarks.some(b => b.path === coursePath), progress };
+}
+
 export function getCourseMetadata(coursePath: string): CourseMetadata | null {
   return load().courses[coursePath] ?? null;
 }
